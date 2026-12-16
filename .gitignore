@@ -218,11 +218,12 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Data
-ptbxl/data/
-mimic_iv_ecg/data/
-chapman_shaoxing/data/
-georgia_ecg/data/
-code15/data/
-combined/data/
+datasets/ptbxl/data/
+datasets/mimic_iv_ecg/data/
+datasets/chapman_shaoxing/data/
+datasets/georgia_ecg/data/
+datasets/code15/data/
+datasets/heedb/data/
+datasets/combined/data/
 
 wget-log*

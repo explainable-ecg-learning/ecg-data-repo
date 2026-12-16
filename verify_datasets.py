@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).parent
+DATASETS_DIR = ROOT / "datasets"
 
 _N_RANDOM_CHECKS = 10
 _MAX_MV = 50.0   # plausible upper bound for ECG amplitude in mV
@@ -90,12 +91,12 @@ def run_check(name: str, fn) -> bool:
 
 # ── PTB-XL ────────────────────────────────────────────────────────────────────
 def check_ptbxl():
-    data_dir = ROOT / "ptbxl" / "data"
+    data_dir = DATASETS_DIR / "ptbxl" / "data"
     if not data_dir.exists():
         print(f"  SKIP: {data_dir} not found")
         return
 
-    from ptbxl import PTBXLDataset
+    from datasets.ptbxl import PTBXLDataset
 
     required_keys = {"signal", "scp_codes", "diagnostic_class", "diagnostic_subclass", "extra_labels", "meta"}
     for split_name, ds in [
@@ -119,12 +120,12 @@ def check_ptbxl():
 
 # ── MIMIC-IV-ECG ──────────────────────────────────────────────────────────────
 def check_mimic_iv_ecg():
-    data_dir = ROOT / "mimic_iv_ecg" / "data"
+    data_dir = DATASETS_DIR / "mimic_iv_ecg" / "data"
     if not data_dir.exists():
         print(f"  SKIP: {data_dir} not found")
         return
 
-    from mimic_iv_ecg import MIMICIVECGDataset
+    from datasets.mimic_iv_ecg import MIMICIVECGDataset
 
     required_keys = {"signal", "subject_id", "study_id", "meta"}
     for split_name, ds in [
@@ -147,12 +148,12 @@ def check_mimic_iv_ecg():
 
 # ── Chapman-Shaoxing ──────────────────────────────────────────────────────────
 def check_chapman_shaoxing():
-    data_dir = ROOT / "chapman_shaoxing" / "data"
+    data_dir = DATASETS_DIR / "chapman_shaoxing" / "data"
     if not data_dir.exists():
         print(f"  SKIP: {data_dir} not found")
         return
 
-    from chapman_shaoxing import ChapmanShaoxingDataset
+    from datasets.chapman_shaoxing import ChapmanShaoxingDataset
 
     required_keys = {"signal", "snomed_codes", "label_names", "meta"}
     ds = ChapmanShaoxingDataset(data_dir)
@@ -170,12 +171,12 @@ def check_chapman_shaoxing():
 
 # ── Georgia 12-Lead ECG ───────────────────────────────────────────────────────
 def check_georgia_ecg():
-    data_dir = ROOT / "georgia_ecg" / "data"
+    data_dir = DATASETS_DIR / "georgia_ecg" / "data"
     if not data_dir.exists():
         print(f"  SKIP: {data_dir} not found")
         return
 
-    from georgia_ecg import GeorgiaECGDataset
+    from datasets.georgia_ecg import GeorgiaECGDataset
 
     required_keys = {"signal", "snomed_codes", "label_names", "meta"}
     ds = GeorgiaECGDataset(data_dir)
@@ -193,12 +194,12 @@ def check_georgia_ecg():
 
 # ── CODE-15% ──────────────────────────────────────────────────────────────────
 def check_code15():
-    data_dir = ROOT / "code15" / "data"
+    data_dir = DATASETS_DIR / "code15" / "data"
     if not data_dir.exists():
         print(f"  SKIP: {data_dir} not found")
         return
 
-    from code15 import CODE15Dataset
+    from datasets.code15 import CODE15Dataset
 
     required_keys = {"signal", "labels", "meta"}
     for split_name, ds in [
@@ -220,6 +221,49 @@ def check_code15():
               f"labels={sample['labels']}")
 
 
+def check_heedb():
+    data_dir = DATASETS_DIR / "heedb" / "data"
+    if not data_dir.exists():
+        print(f"  SKIP: {data_dir} not found (credentialed BDSP dataset)")
+        return
+
+    from datasets.heedb import HEEDBDataset
+
+    required_keys = {"signal", "labels", "label_codes", "label_names", "all_labels", "meta"}
+    ds = HEEDBDataset(data_dir)
+    assert len(ds) > 0, "dataset is empty"
+    sample = ds[0]
+    _assert_keys(sample, required_keys, context="ds[0]")
+    _assert_signal(sample["signal"], context="ds[0]")
+    _random_check(ds)
+    print(f"  len={len(ds):6d} | signal {sample['signal'].shape} | site={sample['meta']['site']} | labels={sample['labels']}")
+
+
+def check_combined():
+    data_dir = DATASETS_DIR / "combined" / "data"
+    if not data_dir.exists():
+        print(f"  SKIP: {data_dir} not found")
+        return
+
+    from datasets.combined import CombinedECGDataset
+
+    required_keys = {"signal", "source_dataset", "source_record_id", "patient_id", "labels", "meta"}
+    for split_name, ds in [
+        ("train", CombinedECGDataset.train(data_dir)),
+        ("val",   CombinedECGDataset.val(data_dir)),
+        ("test",  CombinedECGDataset.test(data_dir)),
+    ]:
+        assert len(ds) > 0, f"split '{split_name}' is empty"
+        sample = ds[0]
+        _assert_keys(sample, required_keys, context=split_name)
+        _assert_signal(sample["signal"], context=f"{split_name}[0]")
+        assert sample["signal"].shape == (12, 5000), \
+            f"expected shape (12, 5000), got {sample['signal'].shape}"
+        _random_check(ds)
+        print(f"  [{split_name:5s}] len={len(ds):6d} | signal {sample['signal'].shape} | "
+              f"source={sample['source_dataset']}")
+
+
 # ── main ──────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     results = {
@@ -228,6 +272,8 @@ if __name__ == "__main__":
         "Chapman-Shaoxing":  run_check("Chapman-Shaoxing",  check_chapman_shaoxing),
         "Georgia 12-Lead":   run_check("Georgia 12-Lead",   check_georgia_ecg),
         "CODE-15%":          run_check("CODE-15%",          check_code15),
+        "HEEDB v5.0":        run_check("HEEDB v5.0",        check_heedb),
+        "Combined Clean":    run_check("Combined Clean",    check_combined),
     }
 
     print(f"\n{'='*60}")

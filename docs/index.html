@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>ECG Dataset Repo · Clinical 12-Lead Benchmarks &amp; Combined 547k Corpus</title>
+  <meta name="description" content="Unified PyTorch loaders, 41 executed quality-audit notebooks, per-record error labels, and a 547,452-ECG cleaned corpus across PTB-XL, MIMIC-IV-ECG, Georgia ECG, Chapman-Shaoxing, and CODE-15%." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-topbar">
+    <div class="page-wrap topbar-inner">
+      <a href="#slide-1" class="brand-link" id="brandLink">
+        <span class="brand-thin">ecg-data-repo</span><span class="brand-bold"> · Summary</span>
+      </a>
+
+      <button class="mobile-menu-toggle" id="btnMobileMenu" type="button" aria-expanded="false" aria-controls="primaryNav">
+        Menu ▾
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Section navigation"></nav>
+
+      <div class="topbar-right">
+        <div class="view-segmented" role="group" aria-label="Presentation mode">
+          <button class="view-seg-btn is-active" id="btnDocMode" type="button" title="Document View (P)">Document</button>
+          <button class="view-seg-btn" id="btnDeckMode" type="button" title="Slide Deck Mode (P)">Slides</button>
+        </div>
+        <button class="action-btn" id="btnFullscreen" type="button" title="Fullscreen (F)">Fullscreen</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap cv-main" id="deck">
+    <!-- SLIDE 1: MASTHEAD & HERO OVERVIEW -->
+    <section class="slide-unit is-current masthead" id="slide-1" data-slide="1" data-label="Overview">
+      <div class="masthead-top">
+        <div class="masthead-subtitle">Clinical 12-Lead ECG Benchmarks · Data Quality &amp; Harmonization</div>
+        <h1 class="masthead-name">
+          <span class="name-light">Unified</span> <span class="name-bold">ECG Dataset Repo</span>
+        </h1>
+        <p class="masthead-location">
+          1,223,010 open-access audited ECGs, 41 executed notebooks, a 547,452-ECG cleaned corpus, and BDSP credentialed support for 11.61M HEEDB v5.0 ECGs across six international cohorts.
+        </p>
+
+        <ul class="masthead-links">
+          <li><a href="https://github.com/explainable-ecg-learning/ecg-data-repo" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+          <li><button type="button" id="btnStartPres">Present as Slides (P)</button></li>
+          <li><a href="#slide-3" data-jump="3">Labels</a></li>
+          <li><a href="#slide-4" data-jump="4">Quality Audit</a></li>
+          <li><a href="#slide-8" data-jump="8">41 Notebooks</a></li>
+          <li><a href="#slide-10" data-jump="10">Citation &amp; License</a></li>
+        </ul>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-num">1,223,010</div>
+          <div class="kpi-desc">Audited Source ECGs (5 cohorts)</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-num accent">547,452</div>
+          <div class="kpi-desc">Combined Clean ECGs (220,313 patients)</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-num">41 + 5</div>
+          <div class="kpi-desc">Executed QA + HEEDB Template Notebooks</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-num">93 + 10</div>
+          <div class="kpi-desc">Source &amp; Post-Build Binary Flags</div>
+        </div>
+      </div>
+
+      <div class="figure-frame">
+        <div class="figure-caption-bar">
+          <span>REAL RECORDING · LEAD II (0–3 s @ 500 Hz)</span>
+          <span id="heroTraceMeta">PTB-XL · ecg_id=29</span>
+        </div>
+        <svg id="heroWaveformSvg" viewBox="0 0 820 190" width="100%" height="190" role="img" aria-label="Real clinical Lead II ECG waveform"></svg>
+        <div class="figure-meta-foot">
+          <span>Calibrated millivolts · 0.5–40 Hz bandpass · 50/60 Hz notch</span>
+          <span>PTB-XL · MIMIC-IV-ECG · Georgia · Chapman-Shaoxing · CODE-15%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BENCHMARK EXPLORER -->
+    <section class="slide-unit cv-section" id="slide-2" data-slide="2" data-label="Benchmarks">
+      <div class="cv-heading-row">
+        <h2 class="cv-heading cv-heading-grow">Benchmark Explorer</h2>
+        <div class="view-segmented" id="datasetSelector" role="group" aria-label="Select dataset"></div>
+      </div>
+      <p class="section-intro">
+        Inspect acquisition metadata, label taxonomy, key forensic audit highlights, and a real cleaned Lead-II waveform snippet from each benchmark dataset.
+      </p>
+
+      <div class="benchmark-split">
+        <div id="datasetDetailsCard"></div>
+        <div class="figure-frame">
+          <div class="figure-caption-bar">
+            <span id="dsWaveTitle">Lead II Clean Strip (0–3 s)</span>
+            <span id="dsWaveBadge">500 Hz</span>
+          </div>
+          <svg id="dsWaveformSvg" viewBox="0 0 640 230" width="100%" height="230" role="img" aria-label="Selected dataset Lead II waveform"></svg>
+          <div id="dsCredentialedBox" style="display:none;padding:1.25rem 0.75rem;border:1px dashed var(--rule-strong);background:#fff;margin-bottom:0.4rem;"></div>
+          <p class="footnote" id="dsHighlightNote" style="margin-bottom:0;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: DIAGNOSTIC LABELS & TAXONOMIES -->
+    <section class="slide-unit cv-section" id="slide-3" data-slide="3" data-label="Labels">
+      <div class="cv-heading-row">
+        <h2 class="cv-heading cv-heading-grow">Diagnostic Labels &amp; Taxonomies</h2>
+        <div class="view-segmented" id="labelsDatasetSelector" role="group" aria-label="Select dataset labels"></div>
+      </div>
+
+      <div class="labels-meta-bar">
+        <span class="section-intro" id="labelsSummary" style="margin:0;"></span>
+        <div class="view-segmented" id="labelsGroupSelector" role="group" aria-label="Select label group"></div>
+      </div>
+
+      <div class="figure-frame" id="labelsContent"></div>
+    </section>
+
+    <!-- SLIDE 4: CROSS-DATASET QUALITY AUDIT -->
+    <section class="slide-unit cv-section" id="slide-4" data-slide="4" data-label="Quality Audit">
+      <div class="cv-heading-row">
+        <h2 class="cv-heading cv-heading-grow">Cross-Dataset Quality Audit</h2>
+        <div class="view-segmented" role="group" aria-label="Chart scale">
+          <button class="view-seg-btn is-active" id="btnModePct" type="button">Percentage (%)</button>
+          <button class="view-seg-btn" id="btnModeCount" type="button">Absolute Counts</button>
+        </div>
+      </div>
+
+      <p class="section-intro">
+        Every dataset provides deterministic per-record binary error flags (<code>err_*</code>) and four severity tiers stored inside <code>datasets/&lt;dataset&gt;/quality/</code>.
+      </p>
+
+      <div class="figure-frame">
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--tier-clean)"></span><code>0_clean</code></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--tier-minor)"></span><code>1_minor_warning</code></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--tier-mod)"></span><code>2_moderate_anomaly</code></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--tier-sev)"></span><code>3_severe_error</code></span>
+        </div>
+        <svg id="qualityChartSvg" viewBox="0 0 880 245" width="100%" height="245" role="img" aria-label="Cross-dataset severity tier distribution chart"></svg>
+      </div>
+
+      <div class="table-wrap">
+        <table class="audit-table" id="auditTable"></table>
+      </div>
+      <p class="footnote">
+        *CODE-15% <code>3_severe_error</code> reflects 105,779 exams belonging to unextracted/undownloaded HDF5 parts (<code>exams_part12..17</code>); the 240,000 exams in <code>exams_part0..11.hdf5</code> are indexed automatically when <code>only_available_parts=True</code>.<br />
+        **Combined <code>1_minor_warning</code> reflects the 419,441 MIMIC-IV-ECG studies whose age/sex/labels reside in MIMIC-IV Clinical (<code>0.00%</code> residual 50/60 Hz mains, <code>0.00%</code> NaN/flatlines, <code>0.00%</code> severe errors).
+      </p>
+    </section>
+
+    <!-- SLIDE 5: FORENSIC FINDINGS & LOADER FIXES -->
+    <section class="slide-unit cv-section" id="slide-5" data-slide="5" data-label="Loader Fixes">
+      <h2 class="cv-heading">Forensic Findings &amp; Loader Fixes</h2>
+      <p class="section-intro">
+        Auditing raw headers, CSV tables, and waveforms surfaced dataset-specific quirks that are resolved directly inside the repository's PyTorch loaders.
+      </p>
+
+      <div class="thesis-list">
+        <article class="thesis-entry">
+          <div class="thesis-kind">PTB-XL · 24 Error Flags</div>
+          <h3 class="thesis-detail-title">Soft Segmentations &amp; HIPAA Sentinel Audit</h3>
+          <ul class="entry-bullets">
+            <li>Reads Zenodo <code>7610236</code> 24-class soft segmentations directly from zip while handling the archive's internal <code>ptbxl_segmentations_8it/</code> folder typo.</li>
+            <li>Re-normalizes <code>uint8</code> delineation simplexes, flags <code>age == 300</code> sentinels (&gt;89 yr) &amp; anthropometric typos, and benchmarks against <code>NeuroKit2</code>.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry">
+          <div class="thesis-kind">MIMIC-IV-ECG · 15 Error Flags</div>
+          <h3 class="thesis-detail-title">Sentinel Cleaning &amp; Hardware Confounders</h3>
+          <ul class="entry-bullets">
+            <li>Deduplicated <code>7</code> multi-note <code>study_id</code>s in <code>waveform_note_links.csv</code> so <code>load_note_links=True</code> preserves 1 row per study.</li>
+            <li>Added <code>clean_sentinels=True</code> converting <code>29999</code> measurement sentinels to <code>NaN</code>; audited US <code>50 Hz</code> notch hardware and <code>23,230</code> lead-reversal notes.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry">
+          <div class="thesis-kind">Georgia 12-Lead ECG · 18 Error Flags</div>
+          <h3 class="thesis-detail-title">Spaced Header Parsing &amp; CinC Mapping</h3>
+          <ul class="entry-bullets">
+            <li>Fixed <code>CinCStyleDataset._parse_header</code> regex (<code>#\s*Dx:</code>, <code>#\s*Age:</code>, <code>#\s*Sex:</code>) for Georgia's spaced header comments.</li>
+            <li>Bundled official CinC 2020 <code>dx_mapping_scored.csv</code> &amp; <code>dx_mapping_unscored.csv</code> in <code>datasets/georgia_ecg/quality/</code> and flagged <code>10</code> corrupt/missing files.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry">
+          <div class="thesis-kind">Chapman-Shaoxing · 10 Error Flags</div>
+          <h3 class="thesis-detail-title">Recursive Nested RECORDS Expansion</h3>
+          <ul class="entry-bullets">
+            <li>Added recursive <code>_expand_records()</code> to <code>CinCStyleDataset</code> so <code>452</code> nested <code>WFDBRecords/*/*/RECORDS</code> dirs expand into all <code>45,053</code> records.</li>
+            <li>Cataloged <code>318</code> missing/corrupt files, duplicate SNOMED-CT rows in <code>ConditionNames_SNOMED-CT.csv</code>, and <code>13,119</code> unmapped SNOMED codes.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry">
+          <div class="thesis-kind">CODE-15% · 12 Error Flags</div>
+          <h3 class="thesis-detail-title">Partial HDF5 Guard &amp; Padding Audit</h3>
+          <ul class="entry-bullets">
+            <li>Added <code>only_available_parts=True</code> (default) to <code>CODE15Dataset</code> so partial HDF5 downloads filter cleanly without raising <code>KeyError</code>.</li>
+            <li>Identified dummy <code>exam_id == 0</code> rows, <code>400 Hz</code> symmetric zero-padding (7 s vs 10 s), and <code>32.4%</code> missing survival metadata.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry">
+          <div class="thesis-kind">HEEDB v5.0 · 14 Error Flags</div>
+          <h3 class="thesis-detail-title">Dual-Site MGH/EUH &amp; Overread QA</h3>
+          <ul class="entry-bullets">
+            <li>Auto-discovers <code>I0001</code> (MGH <code>.mat</code>) &amp; <code>I0006</code> (EUH <code>.dat</code>), switches between 12SL <code>v24</code>, <code>software</code> &amp; v5.0 <code>physician</code> overreads + EHR ICD-9/10.</li>
+            <li>Audits <code>15</code> EUH-omitted metadata columns, postmortem/timeline age conflicts, and resamples mixed <code>250/500 Hz</code> waveforms.</li>
+          </ul>
+        </article>
+
+        <article class="thesis-entry is-featured" style="grid-column:1 / -1;">
+          <div class="thesis-kind">All 7 Dataset Loaders</div>
+          <h3 class="thesis-detail-title">Unified Quality-Filtering API</h3>
+          <ul class="entry-bullets">
+            <li><code>load_error_labels=True</code> attaches per-record severity tier &amp; binary flags.</li>
+            <li><code>max_error_severity=0..3</code> excludes severe/moderate anomalies at initialization.</li>
+            <li><code>exclude_error_flags=[...]</code> filters fine-grained defect flags cleanly.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SIGNAL HARMONIZATION PIPELINE -->
+    <section class="slide-unit cv-section" id="slide-6" data-slide="6" data-label="Pipeline">
+      <h2 class="cv-heading">Signal Harmonization Pipeline (<code>datasets/combined/</code>)</h2>
+      <p class="section-intro">
+        Seven deterministic preprocessing stages convert heterogeneous multi-center ECGs into uniform <code>(12, 5000)</code> tensors at <code>500 Hz</code>.
+      </p>
+
+      <div class="pipeline-layout">
+        <div class="story-timeline">
+          <div class="story-chapter">
+            <span class="story-node" aria-hidden="true"></span>
+            <div class="story-meta-line">STAGE 01 · QUALITY GATE</div>
+            <div class="story-chapter-title"><code>0_clean</code> Cohort Filtering</div>
+            <p class="story-desc">Keep only <code>severity_tier &lt;= max_severity</code> (default <code>0</code>) per source catalog.</p>
+          </div>
+          <div class="story-chapter">
+            <span class="story-node" aria-hidden="true"></span>
+            <div class="story-meta-line">STAGE 02 · SANITIZATION</div>
+            <div class="story-chapter-title">NaN Interpolation, DC Removal &amp; Pad Trim</div>
+            <p class="story-desc">Interpolate NaNs, remove DC offset, and strip CODE-15% symmetric zero-padding.</p>
+          </div>
+          <div class="story-chapter">
+            <span class="story-node" aria-hidden="true"></span>
+            <div class="story-meta-line">STAGE 03 · RESAMPLING</div>
+            <div class="story-chapter-title">Polyphase 500 Hz Harmonization</div>
+            <p class="story-desc">Anti-aliased <code>resample_poly</code> (e.g. converting CODE-15% <code>400 → 500 Hz</code>).</p>
+          </div>
+          <div class="story-chapter">
+            <span class="story-node" aria-hidden="true"></span>
+            <div class="story-meta-line">STAGE 04–05 · DENOISING</div>
+            <div class="story-chapter-title">0.5–40 Hz Bandpass &amp; Dual 50/60 Hz Notch</div>
+            <p class="story-desc">Zero-phase Butterworth <code>sosfiltfilt</code> + dual IIR notches (<code>Q=30</code>) for EU/CN &amp; US/BR mains.</p>
+          </div>
+          <div class="story-chapter">
+            <span class="story-node" aria-hidden="true"></span>
+            <div class="story-meta-line">STAGE 06–07 · SMOOTHING &amp; QC</div>
+            <div class="story-chapter-title">Savitzky-Golay, Length Fix &amp; Patient Splits</div>
+            <p class="story-desc"><code>14 ms</code> polyorder-3 smoothing, fixed <code>(12, 5000)</code>, <code>±20 mV</code> clip, flatline gate.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="figure-frame">
+            <div class="figure-caption-bar">
+              <span id="baTitle">Real CODE-15% Signal Verification</span>
+              <div class="overlay-toggles">
+                <label class="toggle-chip"><input type="checkbox" id="chkRaw" checked /> <span style="color:var(--muted)">Raw (400 Hz)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="chkClean" checked /> <span style="color:var(--accent);font-weight:600;">Cleaned (500 Hz)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="chkDiff" /> <span style="color:var(--tier-clean)">Removed Noise</span></label>
+              </div>
+            </div>
+            <svg id="beforeAfterSvg" viewBox="0 0 640 230" width="100%" height="230" role="img" aria-label="Before and after ECG preprocessing comparison"></svg>
+            <div class="qc-summary-line">
+              <strong>Post-QC Audit (547,452 ECGs):</strong> <code>0.00%</code> residual 50/60 Hz mains · <code>0.00%</code> NaN/Inf · <code>0.00%</code> flatline leads · <code>0.00%</code> severe errors.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: COMBINED CLEAN CORPUS -->
+    <section class="slide-unit cv-section" id="slide-7" data-slide="7" data-label="Combined 547k">
+      <h2 class="cv-heading">Combined Clean Corpus (547,452 ECGs)</h2>
+      <p class="section-intro">
+        Built in <code>22</code> compressed <code>float16</code> + <code>lzf</code> HDF5 shards (<code>60 GB</code> total) across <code>220,313</code> unique patients with verified zero cross-split patient leakage.
+      </p>
+
+      <div class="benchmark-split">
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:0.65rem;">Source Composition (<code>0_clean</code> Kept)</h3>
+          <div class="source-bar-list" id="combinedSourceBars"></div>
+        </div>
+
+        <div class="figure-frame">
+          <div class="figure-caption-bar">
+            <span>PATIENT-DISJOINT SPLITS (ZERO LEAKAGE)</span>
+            <span>80% / 10% / 10%</span>
+          </div>
+          <div class="split-bar" id="splitBar"></div>
+          <div class="skills-table" style="margin-top:0.5rem;">
+            <div class="skills-row"><span class="skills-label">Train Split</span><span class="skills-value"><code>438,267</code> records</span></div>
+            <div class="skills-row"><span class="skills-label">Val Split</span><span class="skills-value"><code>56,159</code> records</span></div>
+            <div class="skills-row"><span class="skills-label">Test Split</span><span class="skills-value"><code>53,026</code> records</span></div>
+            <div class="skills-row"><span class="skills-label">Tensor Shape</span><span class="skills-value"><code>(12, 5000)</code> float32 on read @ <code>500 Hz</code></span></div>
+            <div class="skills-row"><span class="skills-label">Storage</span><span class="skills-value"><code>60 GB</code> across <code>22</code> HDF5 shards</span></div>
+            <div class="skills-row"><span class="skills-label">Post-QC Table</span><span class="skills-value"><code>datasets/combined/quality/error_labels.csv.gz</code> (7.78 MB)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: 46 EXPLORATION & QA NOTEBOOKS -->
+    <section class="slide-unit cv-section" id="slide-8" data-slide="8" data-label="Notebooks">
+      <h2 class="cv-heading">41 Executed + 5 HEEDB QA Notebooks</h2>
+      <p class="section-intro">
+        41 executed notebooks audit open-access datasets end-to-end with embedded visualizations, alongside 5 ready-to-run template notebooks for credentialed HEEDB v5.0.
+      </p>
+
+      <div class="pub-toolbar">
+        <div class="pub-search-wrap">
+          <svg class="pub-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input class="pub-search-input" id="nbSearch" type="search" placeholder="Filter notebooks (e.g. neurokit2, sentinel, 00_sample)..." aria-label="Filter notebooks" />
+        </div>
+        <div class="view-segmented" id="nbFilters" role="group" aria-label="Filter notebooks by dataset"></div>
+      </div>
+
+      <div class="pub-table" id="nbGrid"></div>
+    </section>
+
+    <!-- SLIDE 9: PYTORCH API & CLI -->
+    <section class="slide-unit cv-section" id="slide-9" data-slide="9" data-label="API &amp; CLI">
+      <div class="cv-heading-row">
+        <h2 class="cv-heading cv-heading-grow">PyTorch Loaders &amp; CLI Workflows</h2>
+        <div class="view-segmented" id="codeTabs" role="group" aria-label="Select loader snippet"></div>
+      </div>
+
+      <div class="code-header-bar">
+        <code id="codeFilename" style="font-size:0.8rem;color:var(--muted);">datasets/combined/dataset.py — Usage Example</code>
+        <button class="action-btn" id="btnCopyCode" type="button">Copy Snippet</button>
+      </div>
+      <pre class="bibtex-pre"><code id="codeContent"></code></pre>
+    </section>
+
+    <!-- SLIDE 10: STRUCTURE, LICENSE & CITATION -->
+    <section class="slide-unit cv-section" id="slide-10" data-slide="10" data-label="Citation">
+      <h2 class="cv-heading">Structure, License &amp; Citation</h2>
+      <div class="closing-grid">
+        <div>
+          <h3 style="font-size:0.95rem;margin-bottom:0.25rem;">Repository Structure</h3>
+          <pre class="bibtex-pre">ecg-data-repo/
+├── verify_datasets.py             # Smoke tests across all present datasets
+├── download_all.sh                # Sequential PhysioNet / Zenodo downloaders
+├── datasets/
+│   ├── __init__.py                # Exports all 7 Dataset classes + CinCStyleDataset
+│   ├── cinc_style_dataset.py      # Shared CinC .hea/.mat base + nested RECORDS fix
+│   ├── ptbxl/                     # PTBXLDataset + quality/ + notebooks/ (00–09)
+│   ├── mimic_iv_ecg/              # MIMICIVECGDataset + quality/ + notebooks/ (00–06)
+│   ├── georgia_ecg/               # GeorgiaECGDataset + quality/ + notebooks/ (00–06)
+│   ├── chapman_shaoxing/          # ChapmanShaoxingDataset + quality/ + notebooks/ (00–05)
+│   ├── code15/                    # CODE15Dataset + quality/ + notebooks/ (00–05)
+│   ├── heedb/                     # HEEDBDataset (v5.0 BDSP) + quality/ + notebooks/ (00–04)
+│   └── combined/                  # preprocessing, builder, dataset, quality/, notebooks/ (00–04)
+└── docs/                          # Editorial summary site, vercel.json &amp; Dockerfile</pre>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:0.95rem;">Citation (BibTeX)</h3>
+            <button class="action-btn" id="btnCopyBib" type="button">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-pre" id="bibBlock">@misc{schlegel2026ecgdatarepo,
+  author       = {Schlegel, Udo},
+  title        = {ECG Dataset Repo: Unified PyTorch Loaders, Quality Audits, and Error Labels for Clinical 12-Lead ECG Benchmarks},
+  year         = {2026},
+  howpublished = {\url{https://github.com/explainable-ecg-learning/ecg-data-repo}}
+}</pre>
+
+          <p class="footnote" style="margin-top:0.85rem;">
+            <strong>License:</strong> Code, quality-audit scripts, and notebooks are released under the <a href="https://github.com/explainable-ecg-learning/ecg-data-repo/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. Raw ECG waveforms remain subject to their original PhysioNet, Zenodo, and CinC Challenge licenses.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-wrap minimal-footer">
+    <span>© 2026 Udo Schlegel · ECG Dataset Repo (MIT License)</span>
+    <span>
+      <a href="https://github.com/explainable-ecg-learning/ecg-data-repo" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+      <a href="#slide-1" id="btnBackTop">Back to top ↑</a>
+    </span>
+  </footer>
+
+  <nav class="slide-dock" aria-label="Slide controls">
+    <button class="action-btn" id="btnPrev" type="button">← Prev</button>
+    <span class="dock-counter" id="slideCounter">01 / 10</span>
+    <div class="dock-dots" id="dockDots"></div>
+    <button class="action-btn" id="btnNext" type="button">Next →</button>
+    <span class="dock-hint">← → navigate · P exit slides · F fullscreen</span>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <script src="data/repo_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
