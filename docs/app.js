@@ -98,25 +98,6 @@ ds = CODE15Dataset(
 )`,
     },
     {
-      key: "heedb",
-      label: "HEEDB v5.0",
-      title: "datasets/heedb/dataset.py — MGH/EUH Sites, 12SL Overreads & ICD-9/10",
-      code: `from datasets.heedb import HEEDBDataset
-
-# Requires BDSP credentialed AWS S3 sync first:
-# BDSP_S3_URI="s3://<bucket>/ECG" ./datasets/heedb/download.sh
-train_ds = HEEDBDataset.from_patient_split("datasets/heedb/data", split="train", target_fs=500)
-ds = HEEDBDataset(
-    "datasets/heedb/data",
-    sites=("I0001", "I0006"),   # MGH (.mat) and Emory (.dat)
-    label_source="physician",   # "physician" | "v24" | "software" | "all"
-    load_icd_codes=True,        # attaches patient-level ICD-9 / ICD-10 lists
-    target_fs=500,              # harmonize mixed 250 Hz / 500 Hz signals
-    load_error_labels=True,     # 14 err_* flags from datasets/heedb/quality/error_labels.csv.gz
-    max_error_severity=2,
-)`,
-    },
-    {
       key: "cli",
       label: "CLI",
       title: "Download, Audit & Build Combined Corpus",
@@ -130,7 +111,6 @@ ds = HEEDBDataset(
 .venv/bin/python datasets/georgia_ecg/quality/generate_error_labels.py
 .venv/bin/python datasets/chapman_shaoxing/quality/generate_error_labels.py
 .venv/bin/python datasets/code15/quality/generate_error_labels.py
-.venv/bin/python datasets/heedb/quality/generate_error_labels.py  # after BDSP sync
 
 # 3. Build unified 547,452-ECG cleaned corpus & run post-build QA
 .venv/bin/python datasets/combined/build_combined.py --workers 24
@@ -325,7 +305,7 @@ ds = HEEDBDataset(
     });
 
     const d = sourceDatasets.find((x) => x.key === selectedDatasetKey) || sourceDatasets[0];
-    const cleanPct = d.tiers ? ((100 * d.tiers.clean) / d.records).toFixed(1) + "% <code>0_clean</code>" : "Credentialed BDSP Access";
+    const cleanPct = ((100 * d.tiers.clean) / d.records).toFixed(1);
 
     const top5Codes = (d.labelsData && d.labelsData.groups[0] ? d.labelsData.groups[0].items.slice(0, 5) : [])
       .map((it) => `<code>${escHtml(it.code === "#" ? it.name : it.code.startsWith("#") ? it.name.split(" ")[0] : it.code)}</code>`)
@@ -333,7 +313,7 @@ ds = HEEDBDataset(
 
     document.getElementById("datasetDetailsCard").innerHTML = `
       <div class="skills-table">
-        <div class="skills-row"><span class="skills-label">Dataset</span><span class="skills-value"><strong>${escHtml(d.name)}</strong> (${cleanPct})</span></div>
+        <div class="skills-row"><span class="skills-label">Dataset</span><span class="skills-value"><strong>${escHtml(d.name)}</strong> (${cleanPct}% <code>0_clean</code>)</span></div>
         <div class="skills-row"><span class="skills-label">Origin &amp; Mains</span><span class="skills-value">${escHtml(d.region)} · ${escHtml(d.mainsHz)} Hz</span></div>
         <div class="skills-row"><span class="skills-label">Records / Patients</span><span class="skills-value"><code>${fmtInt(d.records)}</code> / <code>${fmtInt(d.patients)}</code></span></div>
         <div class="skills-row"><span class="skills-label">Signal Spec</span><span class="skills-value"><code>${escHtml(d.fs)}</code> · ${escHtml(d.duration)} · 12 leads</span></div>
@@ -356,32 +336,6 @@ ds = HEEDBDataset(
     }
 
     const svg = document.getElementById("dsWaveformSvg");
-    const credBox = document.getElementById("dsCredentialedBox");
-    if (!d.waveform || d.credentialed) {
-      svg.innerHTML = "";
-      svg.style.display = "none";
-      credBox.style.display = "block";
-      credBox.innerHTML = `
-        <strong style="color:var(--ink);">Credentialed Access Resource (Not Locally Synced)</strong>
-        <p style="margin:0.35rem 0 0.5rem;">
-          <strong>HEEDB v5.0</strong> requires CITI training and a signed BDSP Data Use Agreement (DUA) before AWS S3 waveforms can be downloaded. No synthetic waveform is displayed.
-        </p>
-        <div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--ink);">
-          BDSP_S3_URI="s3://&lt;assigned-bucket&gt;/ECG" ./datasets/heedb/download.sh
-        </div>
-        <div style="margin-top:0.55rem;">
-          <a href="${escHtml(d.portalUrl || "https://bdsp.io/content/heedb/5.0/")}" target="_blank" rel="noopener noreferrer">Open BDSP HEEDB v5.0 Portal ↗</a>
-          ${d.doi ? ` · DOI: <code>${escHtml(d.doi)}</code>` : ""}
-        </div>
-      `;
-      document.getElementById("dsWaveTitle").textContent = `${d.name} — Credentialed BDSP AWS S3 Dataset`;
-      document.getElementById("dsWaveBadge").textContent = `${d.fs} · Dual Site`;
-      document.getElementById("dsHighlightNote").textContent = `Audit Highlight: ${d.highlight}`;
-      return;
-    }
-
-    credBox.style.display = "none";
-    svg.style.display = "block";
     svg.innerHTML = "";
     const w = 640, h = 230, padL = 40, padR = 12, padT = 12, padB = 24;
     const minV = Math.min(...d.waveform);
@@ -720,7 +674,6 @@ ds = HEEDBDataset(
       ["georgia_ecg", "Georgia"],
       ["chapman_shaoxing", "Chapman"],
       ["code15", "CODE-15%"],
-      ["heedb", "HEEDB v5.0"],
       ["combined", "Combined"],
     ];
 
@@ -755,7 +708,6 @@ ds = HEEDBDataset(
       georgia_ecg: "Georgia",
       chapman_shaoxing: "Chapman",
       code15: "CODE-15%",
-      heedb: "HEEDB v5.0",
       combined: "Combined",
     };
 

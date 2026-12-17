@@ -221,24 +221,6 @@ def check_code15():
               f"labels={sample['labels']}")
 
 
-def check_heedb():
-    data_dir = DATASETS_DIR / "heedb" / "data"
-    if not data_dir.exists():
-        print(f"  SKIP: {data_dir} not found (credentialed BDSP dataset)")
-        return
-
-    from datasets.heedb import HEEDBDataset
-
-    required_keys = {"signal", "labels", "label_codes", "label_names", "all_labels", "meta"}
-    ds = HEEDBDataset(data_dir)
-    assert len(ds) > 0, "dataset is empty"
-    sample = ds[0]
-    _assert_keys(sample, required_keys, context="ds[0]")
-    _assert_signal(sample["signal"], context="ds[0]")
-    _random_check(ds)
-    print(f"  len={len(ds):6d} | signal {sample['signal'].shape} | site={sample['meta']['site']} | labels={sample['labels']}")
-
-
 def check_combined():
     data_dir = DATASETS_DIR / "combined" / "data"
     if not data_dir.exists():
@@ -272,7 +254,6 @@ if __name__ == "__main__":
         "Chapman-Shaoxing":  run_check("Chapman-Shaoxing",  check_chapman_shaoxing),
         "Georgia 12-Lead":   run_check("Georgia 12-Lead",   check_georgia_ecg),
         "CODE-15%":          run_check("CODE-15%",          check_code15),
-        "HEEDB v5.0":        run_check("HEEDB v5.0",        check_heedb),
         "Combined Clean":    run_check("Combined Clean",    check_combined),
     }
 

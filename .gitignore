@@ -223,7 +223,6 @@ datasets/mimic_iv_ecg/data/
 datasets/chapman_shaoxing/data/
 datasets/georgia_ecg/data/
 datasets/code15/data/
-datasets/heedb/data/
 datasets/combined/data/
 
 wget-log*

@@ -23,7 +23,4 @@ echo ""
 bash "${SCRIPT_DIR}/datasets/code15/download.sh"
 echo ""
 
-bash "${SCRIPT_DIR}/datasets/heedb/download.sh"
-echo ""
-
 echo "=== All downloads complete ==="

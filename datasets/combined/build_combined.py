@@ -37,7 +37,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from datasets.combined.preprocessing import PreprocessConfig, preprocess_ecg
 
-ALL_DATASETS = ("ptbxl", "mimic_iv_ecg", "georgia_ecg", "chapman_shaoxing", "code15", "heedb")
+ALL_DATASETS = ("ptbxl", "mimic_iv_ecg", "georgia_ecg", "chapman_shaoxing", "code15")
 
 # Global worker config (set via ProcessPoolExecutor initializer)
 _WORKER_CFG: PreprocessConfig = PreprocessConfig()
@@ -172,39 +172,6 @@ def _build_wfdb_tasks(ds_key: str, max_severity: int, max_records: int | None) -
                     "original_fs": fs_val,
                     "severity_tier": str(row.severity_tier),
                     "raw_labels": "" if pd.isna(row.label_names) else str(row.label_names),
-                },
-            ))
-    elif ds_key == "heedb":
-        err_path = DATASETS_DIR / "heedb" / "quality" / "error_labels.csv.gz"
-        if not err_path.exists():
-            print("[heedb] Skipping: datasets/heedb/quality/error_labels.csv.gz not found (credentialed BDSP dataset not synced).", flush=True)
-            return tasks
-        err = pd.read_csv(err_path, usecols=["record_key", "site", "patient_id", "fs", "severity_tier"])
-        err = err[_tier_allowed(err["severity_tier"], max_severity)]
-        if max_records is not None:
-            err = err.head(max_records)
-        data_root = DATASETS_DIR / "heedb" / "data"
-        ecg_base = data_root / "ECG" if (data_root / "ECG").is_dir() else data_root
-        import re as _re
-        for row in err.itertuples(index=False):
-            _, fn = str(row.record_key).split(":", 1)
-            stem = _re.sub(r"\.(hea|mat|dat)$", "", fn, flags=_re.IGNORECASE)
-            site_dir = ecg_base / str(row.site)
-            rec_path = site_dir / "WFDB" / stem
-            if not Path(str(rec_path) + ".hea").is_file():
-                rec_path = site_dir / stem
-            tasks.append((
-                str(rec_path),
-                500 if pd.isna(row.fs) or float(row.fs) == 0 else int(row.fs),
-                {
-                    "source_dataset": "heedb",
-                    "source_record_id": str(row.record_key),
-                    "patient_id": f"heedb:{row.patient_id}",
-                    "age": None,
-                    "sex": "",
-                    "original_fs": 500 if pd.isna(row.fs) or float(row.fs) == 0 else int(row.fs),
-                    "severity_tier": str(row.severity_tier),
-                    "raw_labels": "",
                 },
             ))
     return tasks

@@ -1,12 +1,12 @@
 # ECG Dataset Repo
 
-PyTorch dataset classes, download scripts, data-quality audits, and per-record error labels for clinical 12-lead ECG benchmarks: **PTB-XL**, **MIMIC-IV-ECG**, **Chapman-Shaoxing**, **Georgia 12-Lead ECG**, **CODE-15%**, and **HEEDB v5.0**.
+PyTorch dataset classes, download scripts, data-quality audits, and per-record error labels for clinical 12-lead ECG benchmarks: **PTB-XL**, **MIMIC-IV-ECG**, **Chapman-Shaoxing**, **Georgia 12-Lead ECG**, and **CODE-15%**.
 
 ---
 
 ## Summary
 
-Across all five open-access source datasets (**PTB-XL**, **MIMIC-IV-ECG**, **Georgia 12-Lead ECG**, **Chapman-Shaoxing**, and **CODE-15%**) plus the unified **Combined** corpus, `41` executed Jupyter notebooks audit metadata, diagnostic labels, signal integrity, spectra, wave delineation (`Zenodo 7610236` & `NeuroKit2`), anomalies, preprocessing, and cross-dataset comparisons, producing versioned per-record error-label tables under `datasets/<dataset>/quality/`. An additional **HEEDB v5.0** package adds loader, `14`-flag quality audit, and `5` ready-to-run notebooks (`46` notebooks total) for BDSP-credentialed users:
+Across all five source datasets (**PTB-XL**, **MIMIC-IV-ECG**, **Georgia 12-Lead ECG**, **Chapman-Shaoxing**, and **CODE-15%**) plus the unified **Combined** corpus, `41` executed Jupyter notebooks audit metadata, diagnostic labels, signal integrity, spectra, wave delineation (`Zenodo 7610236` & `NeuroKit2`), anomalies, preprocessing, and cross-dataset comparisons, producing versioned per-record error-label tables under `datasets/<dataset>/quality/`:
 
 | Dataset | Audited Records | Error Flags | `0_clean` | `1_minor_warning` | `2_moderate_anomaly` | `3_severe_error` | Notebooks |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -15,7 +15,6 @@ Across all five open-access source datasets (**PTB-XL**, **MIMIC-IV-ECG**, **Geo
 | **Georgia ECG** (`datasets/georgia_ecg/quality/error_labels.csv`) | `10,344` | `18` | `8,770` (`84.8%`) | `941` (`9.1%`) | `584` (`5.6%`) | `49` (`0.5%`) | `7` (`00`–`06`) |
 | **Chapman-Shaoxing** (`datasets/chapman_shaoxing/quality/error_labels.csv`) | `45,053` | `10` | `29,708` (`65.9%`) | `1,753` (`3.9%`) | `13,273` (`29.5%`) | `319` (`0.7%`) | `6` (`00`–`05`) |
 | **CODE-15%** (`datasets/code15/quality/error_labels.csv.gz`) | `345,779` | `12` | `79,857` (`23.1%`) | `158,091` (`45.7%`) | `2,052` (`0.6%`) | `105,779` (`30.6%`)* | `6` (`00`–`05`) |
-| **HEEDB v5.0** (`datasets/heedb/quality/error_labels.csv.gz`) | `11,607,261` refs | `14` | Credentialed | (BDSP DUA + AWS S3) | — run QA after sync | — | `5` (`00`–`04` tpl) |
 | **Combined** (`datasets/combined/quality/error_labels.csv.gz`) | `547,452` | `10` | `126,374` (`23.1%`) | `419,745` (`76.7%`)** | `1,333` (`0.2%`) | `0` (`0.0%`) | `5` (`00`–`04`) |
 
 *\*CODE-15% `3_severe_error` reflects `105,779` exams belonging to unextracted/undownloaded HDF5 parts (`exams_part12..17`); the `240,000` exams present in `exams_part0..11.hdf5` are automatically indexed when `only_available_parts=True`. \*\*Combined `1_minor_warning` is driven almost entirely by the `419,441` MIMIC-IV-ECG studies whose age/sex/labels reside in MIMIC-IV Clinical (`0.00%` residual `50/60 Hz` mains, `0.00%` NaN/flatline, `0.00%` severe errors).*
@@ -32,7 +31,7 @@ ecg-data-repo/
 ├── verify_datasets.py          # Smoke-tests all present datasets and splits
 ├── requirements.txt            # Core PyTorch/WFDB/HDF5 dependencies
 ├── datasets/
-│   ├── __init__.py             # Top-level exports for all 7 dataset classes + CinCStyleDataset
+│   ├── __init__.py             # Top-level exports for all 6 datasets + CinCStyleDataset
 │   ├── cinc_style_dataset.py   # Shared base Dataset for PhysioNet/CinC .hea/.mat datasets
 │   ├── ptbxl/
 │   │   ├── dataset.py          # PTBXLDataset (100/500 Hz, soft segmentations, error labels)
@@ -64,12 +63,6 @@ ecg-data-repo/
 │   │   ├── quality/            # error_labels.csv.gz (345,779 rows) + generate_error_labels.py
 │   │   ├── notebooks/          # 00–05 executed exploration & comparison notebooks (6 total)
 │   │   └── data/               # Raw data (gitignored)
-│   ├── heedb/
-│   │   ├── dataset.py          # HEEDBDataset (MGH/EUH sites, 250/500 Hz, 12SL + physician + ICD, error labels)
-│   │   ├── download.sh         # Credentialed BDSP AWS S3 sync helper (BDSP_S3_URI)
-│   │   ├── quality/            # generate_error_labels.py (14 err_* flags across MGH & EUH)
-│   │   ├── notebooks/          # 00–04 ready-to-run exploration & QA notebook templates (5 total)
-│   │   └── data/               # Raw data (gitignored; credentialed BDSP access)
 │   └── combined/
 │       ├── preprocessing.py    # Unified resampling, bandpass, 50/60 Hz notch, Savitzky-Golay smoothing
 │       ├── build_combined.py   # CLI builder combining cleaned (0_clean) ECGs into sharded HDF5
@@ -92,8 +85,7 @@ ecg-data-repo/
 
 ## Key Loader Improvements & Bug Fixes
 
-- **Unified quality filtering API**: All dataset classes (`PTBXLDataset`, `MIMICIVECGDataset`, `GeorgiaECGDataset`, `ChapmanShaoxingDataset`, `CODE15Dataset`, `HEEDBDataset`, and `CombinedECGDataset`) support `load_error_labels=True`, `max_error_severity=0..3`, and `exclude_error_flags=[...]` backed by `datasets/<dataset>/quality/error_labels.*`.
-- **HEEDB v5.0 dual-site & multi-label support**: `HEEDBDataset` auto-discovers `I0001` (MGH `.mat`) and `I0006` (EUH `.dat`), supports switching between GE 12SL `v24`, acquisition `software`, and v5.0 human `physician` overreads plus EHR `icd9`/`icd10` codes, and optionally resamples mixed `250/500 Hz` waveforms via `target_fs`.
+- **Unified quality filtering API**: All dataset classes (`PTBXLDataset`, `MIMICIVECGDataset`, `GeorgiaECGDataset`, `ChapmanShaoxingDataset`, `CODE15Dataset`, and `CombinedECGDataset`) support `load_error_labels=True`, `max_error_severity=0..3`, and `exclude_error_flags=[...]` backed by `datasets/<dataset>/quality/error_labels.*`.
 - **PTB-XL soft segmentations**: `PTBXLDataset(load_segmentation=True)` reads 24-class delineation masks directly from `datasets/ptbxl/data/ptbxl_segmentations_8bit.zip` (handling the archive's `ptbxl_segmentations_8it/` folder typo without unpacking `21,837` files and re-normalizing the `uint8` simplex).
 - **Georgia & Chapman-Shaoxing `CinCStyleDataset` fixes**: Fixed `_parse_header` regex (`#\s*Dx:`, `#\s*Age:`, `#\s*Sex:`) for Georgia's spaced header comments, bundled official CinC 2020 `dx_mapping_scored.csv` / `dx_mapping_unscored.csv` inside `datasets/georgia_ecg/quality/`, and added recursive `_expand_records()` so Chapman-Shaoxing's `452` nested `WFDBRecords/*/*/RECORDS` directories expand into all `45,053` individual records.
 - **MIMIC-IV-ECG note-link deduplication & sentinel cleaning**: Deduplicated `7` multi-note `study_id`s in `waveform_note_links.csv` so `load_note_links=True` preserves 1 row per study, and added `clean_sentinels=True` to convert `29999` measurement sentinels to `NaN`.
@@ -116,8 +108,6 @@ ecg-data-repo/
 .venv/bin/python datasets/georgia_ecg/quality/generate_error_labels.py
 .venv/bin/python datasets/chapman_shaoxing/quality/generate_error_labels.py
 .venv/bin/python datasets/code15/quality/generate_error_labels.py
-# (After BDSP credentialed AWS S3 sync)
-.venv/bin/python datasets/heedb/quality/generate_error_labels.py
 
 # Build the combined, cleaned, resampled & denoised dataset (0_clean only)
 .venv/bin/python datasets/combined/build_combined.py
@@ -466,61 +456,6 @@ python datasets/code15/quality/generate_error_labels.py
 
 ---
 
-### Harvard-Emory ECG Database — HEEDB v5.0 (`datasets/heedb/`)
-
-`11,607,261` header file references (`I0001` MGH: `10,608,417` ECGs / `1,818,247` patients `.mat`; `I0006` EUH: `998,844`–`1,061,598` ECGs / `349,548` patients `.dat`) · `250 Hz` or `500 Hz` · `10 s` · GE 12SL v24 + v5.0 human physician overreads + EHR ICD-9/10 codes ([BDSP Portal](https://bdsp.io/content/heedb/5.0/), DOI: `10.60508/rv6h-7d10`).
-
-**Download (Credentialed Access)**
-
-Requires CITI training, a signed BDSP Data Use Agreement (DUA), and an assigned AWS S3 URI from `bdsp.io`:
-
-```bash
-BDSP_S3_URI="s3://<assigned-bdsp-bucket>/ECG" ./datasets/heedb/download.sh
-# Optional filters: --site I0006 --year 2018  or  --metadata-only
-```
-
-**Usage**
-
-```python
-from datasets.heedb import HEEDBDataset
-
-train_ds = HEEDBDataset.from_patient_split("datasets/heedb/data", split="train", target_fs=500)
-ds = HEEDBDataset(
-    "datasets/heedb/data",
-    sites=("I0001", "I0006"),   # MGH and/or Emory
-    label_source="physician",   # "physician" (v5.0 overreads) | "v24" | "software" | "all"
-    load_icd_codes=True,        # attaches patient-level EHR ICD-9 / ICD-10 lists
-    target_fs=500,              # harmonize mixed 250 Hz / 500 Hz recordings
-    load_error_labels=False,    # True attaches 14 flags from datasets/heedb/quality/error_labels.csv.gz
-    max_error_severity=None,    # 0..3 optional cutoff
-)
-
-sample = ds[0]
-# sample["signal"]       # float32 ndarray (12, 5000) when target_fs=500
-# sample["labels"]       # list[str] of mapped 12SL acronyms
-# sample["all_labels"]   # {"physician": [...], "v24": [...], "software": [...]}
-# sample["icd_codes"]    # {"icd9": [...], "icd10": [...]}
-# sample["meta"]         # site, patient_id, age, sex, fs, acquisition_time
-```
-
-**Notebooks (`datasets/heedb/notebooks/`) & Error Labels (`datasets/heedb/quality/`)**
-
-Five ready-to-run template notebooks cover HEEDB once synced (`datasets/heedb/notebooks/00`–`04`), and `14` binary `err_*` quality flags can be generated after download via:
-
-```bash
-.venv/bin/python datasets/heedb/quality/generate_error_labels.py
-```
-
-| Notebook | Focus |
-|---|---|
-| [`00_sample_waveforms.ipynb`](datasets/heedb/notebooks/00_sample_waveforms.ipynb) | 12-lead waveform & Lead II/V2 visualizations for samples `11`, `13`, `19`, `92`, and `42` (template) |
-| [`01_cohort_sites_and_demographics.ipynb`](datasets/heedb/notebooks/01_cohort_sites_and_demographics.ipynb) | `I0001` (MGH) vs `I0006` (EUH) cohort comparison, missing EUH metadata columns, and age/death timelines (template) |
-| [`02_12sl_physician_overreads_and_icd.ipynb`](datasets/heedb/notebooks/02_12sl_physician_overreads_and_icd.ipynb) | GE 12SL v24 vs acquisition software vs v5.0 physician overread disagreement & ICD-9/10 linkage (template) |
-| [`03_waveform_250_500hz_and_neurokit2.ipynb`](datasets/heedb/notebooks/03_waveform_250_500hz_and_neurokit2.ipynb) | `250 Hz` vs `500 Hz` signal integrity, `60 Hz` US mains PSD, and `NeuroKit2` delineation (template) |
-| [`04_anomalies_and_error_labels_catalog.ipynb`](datasets/heedb/notebooks/04_anomalies_and_error_labels_catalog.ipynb) | Full catalog of `14` `err_*` flags + 4 severity tiers and `HEEDBDataset` filtering (template) |
-
----
-
 ### Combined Clean Dataset (`datasets/combined/`)
 
 Builds one unified, pre-cleaned, resampled, denoised, and smoothed 12-lead ECG corpus from the `0_clean` subset of all five datasets (**`547,452` clean recordings** across **`220,313` unique patients** in `22` compressed sharded HDF5 files `datasets/combined/data/combined_part000..021.hdf5`) plus a patient-disjoint `metadata.csv.gz` (`train`: `438,267`, `val`: `56,159`, `test`: `53,026`) and `build_config.json`.
@@ -638,4 +573,4 @@ If you use this repository, its loaders, or its per-record error-label catalogs 
 }
 ```
 
-Please also cite the original publications for every dataset you use (**PTB-XL**, **MIMIC-IV-ECG**, **Chapman-Shaoxing**, **Georgia 12-Lead ECG / PhysioNet CinC 2020**, **CODE-15%**, and **HEEDB v5.0** — `doi:10.60508/rv6h-7d10`).
+Please also cite the original publications for every dataset you use (**PTB-XL**, **MIMIC-IV-ECG**, **Chapman-Shaoxing**, **Georgia 12-Lead ECG / PhysioNet CinC 2020**, and **CODE-15%**).

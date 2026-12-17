@@ -962,14 +962,8 @@ table.audit-table tr.is-combined {
 
 .closing-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 1.5rem;
-}
-
-@media (max-width: 46em) {
-  .closing-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ── Minimal Footer (merowech.github.io) ─────────────────────────────────── */

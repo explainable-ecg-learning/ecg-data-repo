@@ -43,7 +43,7 @@
           <span class="name-light">Unified</span> <span class="name-bold">ECG Dataset Repo</span>
         </h1>
         <p class="masthead-location">
-          1,223,010 open-access audited ECGs, 41 executed notebooks, a 547,452-ECG cleaned corpus, and BDSP credentialed support for 11.61M HEEDB v5.0 ECGs across six international cohorts.
+          1,223,010 audited clinical recordings, per-record error labels, loader fixes, 41 executed notebooks, and a 547,452-ECG cleaned corpus across five international cohorts.
         </p>
 
         <ul class="masthead-links">
@@ -66,11 +66,11 @@
           <div class="kpi-desc">Combined Clean ECGs (220,313 patients)</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-num">41 + 5</div>
-          <div class="kpi-desc">Executed QA + HEEDB Template Notebooks</div>
+          <div class="kpi-num">41</div>
+          <div class="kpi-desc">Executed QA &amp; Exploration Notebooks</div>
         </div>
         <div class="kpi-cell">
-          <div class="kpi-num">93 + 10</div>
+          <div class="kpi-num">79 + 10</div>
           <div class="kpi-desc">Source &amp; Post-Build Binary Flags</div>
         </div>
       </div>
@@ -106,7 +106,6 @@
             <span id="dsWaveBadge">500 Hz</span>
           </div>
           <svg id="dsWaveformSvg" viewBox="0 0 640 230" width="100%" height="230" role="img" aria-label="Selected dataset Lead II waveform"></svg>
-          <div id="dsCredentialedBox" style="display:none;padding:1.25rem 0.75rem;border:1px dashed var(--rule-strong);background:#fff;margin-bottom:0.4rem;"></div>
           <p class="footnote" id="dsHighlightNote" style="margin-bottom:0;"></p>
         </div>
       </div>
@@ -213,17 +212,8 @@
           </ul>
         </article>
 
-        <article class="thesis-entry">
-          <div class="thesis-kind">HEEDB v5.0 · 14 Error Flags</div>
-          <h3 class="thesis-detail-title">Dual-Site MGH/EUH &amp; Overread QA</h3>
-          <ul class="entry-bullets">
-            <li>Auto-discovers <code>I0001</code> (MGH <code>.mat</code>) &amp; <code>I0006</code> (EUH <code>.dat</code>), switches between 12SL <code>v24</code>, <code>software</code> &amp; v5.0 <code>physician</code> overreads + EHR ICD-9/10.</li>
-            <li>Audits <code>15</code> EUH-omitted metadata columns, postmortem/timeline age conflicts, and resamples mixed <code>250/500 Hz</code> waveforms.</li>
-          </ul>
-        </article>
-
-        <article class="thesis-entry is-featured" style="grid-column:1 / -1;">
-          <div class="thesis-kind">All 7 Dataset Loaders</div>
+        <article class="thesis-entry is-featured">
+          <div class="thesis-kind">All 6 Dataset Loaders</div>
           <h3 class="thesis-detail-title">Unified Quality-Filtering API</h3>
           <ul class="entry-bullets">
             <li><code>load_error_labels=True</code> attaches per-record severity tier &amp; binary flags.</li>
@@ -325,11 +315,11 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: 46 EXPLORATION & QA NOTEBOOKS -->
+    <!-- SLIDE 8: 41 EXECUTED NOTEBOOKS -->
     <section class="slide-unit cv-section" id="slide-8" data-slide="8" data-label="Notebooks">
-      <h2 class="cv-heading">41 Executed + 5 HEEDB QA Notebooks</h2>
+      <h2 class="cv-heading">41 Executed Quality &amp; Exploration Notebooks</h2>
       <p class="section-intro">
-        41 executed notebooks audit open-access datasets end-to-end with embedded visualizations, alongside 5 ready-to-run template notebooks for credentialed HEEDB v5.0.
+        Every notebook executes cleanly end-to-end with embedded visualizations, including <code>00_sample_waveforms.ipynb</code> (<code>[11, 13, 19, 92, 42]</code>) and cross-dataset comparisons.
       </p>
 
       <div class="pub-toolbar">
@@ -370,14 +360,13 @@
 ├── verify_datasets.py             # Smoke tests across all present datasets
 ├── download_all.sh                # Sequential PhysioNet / Zenodo downloaders
 ├── datasets/
-│   ├── __init__.py                # Exports all 7 Dataset classes + CinCStyleDataset
+│   ├── __init__.py                # Exports all 6 Dataset classes + CinCStyleDataset
 │   ├── cinc_style_dataset.py      # Shared CinC .hea/.mat base + nested RECORDS fix
 │   ├── ptbxl/                     # PTBXLDataset + quality/ + notebooks/ (00–09)
 │   ├── mimic_iv_ecg/              # MIMICIVECGDataset + quality/ + notebooks/ (00–06)
 │   ├── georgia_ecg/               # GeorgiaECGDataset + quality/ + notebooks/ (00–06)
 │   ├── chapman_shaoxing/          # ChapmanShaoxingDataset + quality/ + notebooks/ (00–05)
 │   ├── code15/                    # CODE15Dataset + quality/ + notebooks/ (00–05)
-│   ├── heedb/                     # HEEDBDataset (v5.0 BDSP) + quality/ + notebooks/ (00–04)
 │   └── combined/                  # preprocessing, builder, dataset, quality/, notebooks/ (00–04)
 └── docs/                          # Editorial summary site, vercel.json &amp; Dockerfile</pre>
         </div>
